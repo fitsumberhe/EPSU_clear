@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Office Clearance Dashboard</title>
+</head>
+<body>
+  <h2>Office Dashboard — {{ request.user.office }}</h2>
+  <p><a href="{% url 'logout' %}">Log out</a></p>
+
+  {% for msg in messages %}
+    <p><strong>{{ msg }}</strong></p>
+  {% endfor %}
+
+  <form method="get">
+    {{ lookup_form.as_p }}
+    <button type="submit">Lookup Student</button>
+  </form>
+
+  {% if selected_check %}
+    <hr>
+    <h3>Review: {{ selected_check.request.student.student_id }} — {{ selected_check.request.student.get_full_name }}</h3>
+    <p>Current Decision: <strong>{{ selected_check.decision }}</strong></p>
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="check_id" value="{{ selected_check.id }}">
+      {{ decision_form.as_p }}
+      <button type="submit">Save Decision</button>
+    </form>
+  {% endif %}
+
+  <hr>
+  <h3>Recent Checks</h3>
+  <table border="1" cellpadding="6">
+    <tr>
+      <th>Student ID</th>
+      <th>Decision</th>
+      <th>Note</th>
+      <th>Updated</th>
+    </tr>
+    {% for item in recent_checks %}
+    <tr>
+      <td>{{ item.request.student.student_id }}</td>
+      <td>{{ item.decision }}</td>
+      <td>{{ item.note|default:"-" }}</td>
+      <td>{{ item.updated_at }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>

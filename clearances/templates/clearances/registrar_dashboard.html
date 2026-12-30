@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Registrar Dashboard</title>
+</head>
+<body>
+  <h2>EPSU Registrar Clearance Dashboard</h2>
+  <p><a href="{% url 'logout' %}">Log out</a></p>
+
+  {% for msg in messages %}
+    <p><strong>{{ msg }}</strong></p>
+  {% endfor %}
+
+  <table border="1" cellpadding="6">
+    <tr>
+      <th>Student ID</th>
+      <th>Name</th>
+      <th>Approved Offices</th>
+      <th>Status</th>
+      <th>Finalize</th>
+    </tr>
+    {% for row in rows %}
+    <tr>
+      <td>{{ row.clearance.student.student_id }}</td>
+      <td>{{ row.clearance.student.get_full_name }}</td>
+      <td>{{ row.approved_count }} / 6</td>
+      <td>{{ row.clearance.status }}</td>
+      <td>
+        {% if row.can_finalize %}
+        <form method="post" action="{% url 'finalize_clearance' row.clearance.id %}">
+          {% csrf_token %}
+          <button type="submit">Finalize</button>
+        </form>
+        {% else %}
+        Locked
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+
+  <hr>
+  <h3>Audit Log</h3>
+  <ul>
+    {% for log in logs %}
+      <li>{{ log.created_at }} — {{ log.action }}: {{ log.detail }}</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

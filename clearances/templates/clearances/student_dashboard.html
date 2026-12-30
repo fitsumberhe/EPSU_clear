@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Student Clearance Dashboard</title>
+</head>
+<body>
+  <h2>Student Clearance — {{ request.user.get_full_name }} ({{ request.user.student_id }})</h2>
+  <p><a href="{% url 'logout' %}">Log out</a></p>
+  <p>Overall Status: <strong>{{ clearance.status }}</strong></p>
+
+  <table border="1" cellpadding="6">
+    <tr>
+      <th>Office</th>
+      <th>Decision</th>
+      <th>Note</th>
+      <th>Action</th>
+    </tr>
+    {% for check in checks %}
+    <tr>
+      <td>{{ check.office }}</td>
+      <td>{{ check.decision }}</td>
+      <td>{{ check.note|default:"-" }}</td>
+      <td>
+        {% if check.decision == "REJECTED" %}
+        <form method="post" action="{% url 're_request_office' check.id %}">
+          {% csrf_token %}
+          <button type="submit">Re-request</button>
+        </form>
+        {% else %}
+        -
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</body>
+</html>
